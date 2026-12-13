@@ -12,8 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Thư viện học tập">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Thư viện học tập"><link rel="apple-touch-icon" href="./icon-192.png">
 
 <style>
 *{
@@ -865,118 +864,126 @@ function toggleMusic(){
 }
 
 /* ================= ĐĂNG KÝ PWA ================= */
-if("serviceWorker" in navigator){
 
-  window.addEventListener("load", () => {
-
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error(
-        "Không đăng ký được ứng dụng:",error
-      ));
-
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./sw.js");
+      await registration.update();
+      console.log("Service Worker đã đăng ký thành công");
+    } catch (error) {
+      console.error("Lỗi đăng ký Service Worker:", error);
+    }
   });
-
 }
 
-/* ================= NÚT CÀI ĐẶT ỨNG DỤNG ================= */
-let deferredPrompt;
+/* ================= CÀI ĐẶT ỨNG DỤNG ================= */
+
+let deferredPrompt = null;
 
 const installBtn = document.getElementById("installAppBtn");
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isAndroid = /Android/i.test(navigator.userAgent);
 const androidBtn = document.getElementById("androidInstallBtn");
+
+const isIOS =
+  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" &&
+   navigator.maxTouchPoints > 1);
+
+const isAndroid = /Android/i.test(navigator.userAgent);
 
 const isStandalone =
   window.matchMedia("(display-mode: standalone)").matches ||
   navigator.standalone === true;
 
-/* Hiện nút cài đặt Android */
-if(isAndroid && !isStandalone){
-  androidBtn.hidden = false;
+/* Hiển thị nút cài đặt */
+
+function showInstallButton() {
+  installBtn.hidden = isStandalone || isAndroid;
+  androidBtn.hidden = isStandalone || !isAndroid;
 }
 
-/* Nhận sự kiện cài đặt */
-window.addEventListener("beforeinstallprompt", event => {
+showInstallButton();
 
+/* Nhận sự kiện cài đặt từ trình duyệt */
+
+window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredPrompt = event;
-
-  if(isAndroid){
-    androidBtn.hidden = false;
-  }else{
-    installBtn.hidden = false;
-  }
-
+  showInstallButton();
 });
 
-/* Nút cài đặt thông thường */
-installBtn.addEventListener("click", async () => {
+/* Xử lý khi bấm cài đặt */
 
-  if(deferredPrompt){
+async function installApplication() {
 
-    deferredPrompt.prompt();
+  if (deferredPrompt) {
 
-    await deferredPrompt.userChoice;
+    try {
+      await deferredPrompt.prompt();
 
-    deferredPrompt = null;
-    installBtn.hidden = true;
+      const choice = await deferredPrompt.userChoice;
 
-  }else if(isIOS){
+      deferredPrompt = null;
 
-    alert(
-      "Trên iPhone/iPad: mở bằng Safari, nhấn nút Chia sẻ → Thêm vào màn hình chính."
-    );
+      if (choice.outcome === "accepted") {
+        installBtn.hidden = true;
+        androidBtn.hidden = true;
+      } else {
+        showInstallButton();
+      }
 
-  }else{
-
-    alert(
-      "Mở menu trình duyệt (⋮) và chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính."
-    );
-
-  }
-
-});
-
-/* Nút cài đặt Android */
-androidBtn.addEventListener("click", async () => {
-
-  if(deferredPrompt){
-
-    deferredPrompt.prompt();
-
-    const choice = await deferredPrompt.userChoice;
-
-    if(choice.outcome === "accepted"){
-      androidBtn.hidden = true;
+    } catch (error) {
+      console.error(error);
+      showInstallButton();
     }
 
-    deferredPrompt = null;
+    return;
+  }
 
-  }else{
+  if (isIOS) {
 
     alert(
-      "Hãy mở Chrome, nhấn dấu ba chấm ⋮ và chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính."
+      "HƯỚNG DẪN CÀI ĐẶT TRÊN IPHONE/IPAD\n\n" +
+      "1. Mở website bằng Safari.\n" +
+      "2. Nhấn nút Chia sẻ.\n" +
+      "3. Chọn Thêm vào màn hình chính.\n" +
+      "4. Nhấn Thêm."
+    );
+
+  } else if (isAndroid) {
+
+    alert(
+      "HƯỚNG DẪN CÀI ĐẶT TRÊN ANDROID\n\n" +
+      "1. Mở website bằng Google Chrome.\n" +
+      "2. Nhấn dấu ba chấm ở góc trên.\n" +
+      "3. Chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính.\n" +
+      "4. Xác nhận cài đặt."
+    );
+
+  } else {
+
+    alert(
+      "HƯỚNG DẪN CÀI ĐẶT TRÊN MÁY TÍNH\n\n" +
+      "1. Mở website bằng Chrome hoặc Microsoft Edge.\n" +
+      "2. Mở menu dấu ba chấm.\n" +
+      "3. Tìm chức năng Cài đặt trang web dưới dạng ứng dụng.\n" +
+      "4. Xác nhận cài đặt."
     );
 
   }
-
-});
-
-/* Khi ứng dụng đã được cài đặt */
-window.addEventListener("appinstalled", () => {
-
-  installBtn.hidden = true;
-  androidBtn.hidden = true;
-  deferredPrompt = null;
-
-});
-
-/* Hỗ trợ cài đặt iPhone/iPad */
-if(isIOS && !isStandalone){
-  installBtn.hidden = false;
 }
 
-</script>
+installBtn.addEventListener("click", installApplication);
+androidBtn.addEventListener("click", installApplication);
+
+/* Ẩn nút khi đã cài đặt thành công */
+
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  installBtn.hidden = true;
+  androidBtn.hidden = true;
+  console.log("Đã cài đặt ứng dụng thành công");
+});</script>
 
 </body>
 </html>

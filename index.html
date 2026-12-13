@@ -1,0 +1,982 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thư viện học tập điện tử</title>
+
+<!-- Cấu hình cài đặt ứng dụng -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#123e2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thư viện học tập">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:"Segoe UI",Arial,sans-serif;
+  padding:20px;
+  color:#17352a;
+  line-height:1.6;
+}
+
+/* ================= HÌNH NỀN ================= */
+#background{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:url('background.jpg') no-repeat center center fixed;
+  background-size:cover;
+  z-index:-1;
+}
+
+/* ================= HEADER ================= */
+header{
+  background:rgba(12,48,34,.95);
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+  padding:20px;
+  text-align:center;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  z-index:1000;
+  border-radius:0 0 22px 22px;
+  border-bottom:3px solid #d4b45e;
+  box-shadow:0 8px 25px rgba(0,0,0,.3);
+}
+
+header h1{
+  color:#f5d77a;
+  font-size:2rem;
+  font-weight:800;
+  letter-spacing:1px;
+  text-shadow:0 2px 8px rgba(0,0,0,.3);
+}
+
+/* ================= NÚT CÀI ĐẶT ================= */
+#installAppBtn,
+#androidInstallBtn{
+  display:inline-block;
+  margin-top:12px;
+  padding:11px 22px;
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:30px;
+  background:linear-gradient(135deg,#d8b75e,#f5df9b);
+  color:#173b2b;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.2);
+  transition:all .3s ease;
+}
+
+#installAppBtn:hover,
+#androidInstallBtn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 7px 18px rgba(0,0,0,.3);
+  background:linear-gradient(135deg,#f5df9b,#d8b75e);
+}
+
+#installAppBtn[hidden],
+#androidInstallBtn[hidden]{
+  display:none;
+}
+
+/* ================= SECTION ================= */
+section{
+  max-width:1050px;
+  margin:155px auto 40px;
+}
+
+/* ================= CARD CHÀO MỪNG ================= */
+.welcome-card{
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  padding:30px;
+  margin:25px 0 40px;
+  border-radius:22px;
+  border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 10px 30px rgba(12,48,34,.18);
+  position:relative;
+  overflow:hidden;
+
+  opacity:0;
+  transform:translateY(30px);
+  animation:cardFadeIn 1s ease forwards;
+  animation-delay:.2s;
+}
+
+.welcome-card::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:5px;
+  background:linear-gradient(90deg,#174c35,#4d9669,#d8b75e);
+}
+
+.welcome-card h2{
+  margin-bottom:15px;
+  color:#16452f;
+  font-size:1.45rem;
+  font-weight:800;
+}
+
+/* ================= KHU VỰC 4 HÌNH TRÒN LỚN ================= */
+.circle-container{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:35px;
+  justify-items:center;
+  align-items:center;
+}
+
+/* ================= HÌNH TRÒN LỚN ================= */
+.circle-card{
+  width:100%;
+  max-width:470px;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  padding:38px;
+  position:relative;
+  overflow:hidden;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.96),
+    rgba(225,239,226,.91)
+  );
+
+  border:7px solid rgba(255,255,255,.8);
+  box-shadow:
+    0 12px 30px rgba(12,48,34,.2),
+    inset 0 0 0 3px rgba(216,183,94,.5);
+
+  opacity:0;
+  transform:scale(.88);
+  animation:circleFadeIn .9s ease forwards;
+
+  transition:transform .35s ease,box-shadow .35s ease;
+}
+
+/* Viền trang trí bên trong */
+.circle-card::before{
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px dashed rgba(35,105,67,.35);
+  border-radius:50%;
+  pointer-events:none;
+}
+
+/* Vòng tròn trang trí */
+.circle-card::after{
+  content:"";
+  position:absolute;
+  width:160px;
+  height:160px;
+  top:-75px;
+  right:-65px;
+  border-radius:50%;
+  background:rgba(255,255,255,.22);
+  pointer-events:none;
+}
+
+.circle-card:hover{
+  transform:scale(1.025);
+  box-shadow:
+    0 18px 38px rgba(12,48,34,.27),
+    inset 0 0 0 3px rgba(216,183,94,.7);
+}
+
+/* ================= TIÊU ĐỀ HÌNH TRÒN ================= */
+.circle-title{
+  width:100%;
+  text-align:center;
+  color:#16452f;
+  font-size:1.35rem;
+  font-weight:850;
+  line-height:1.35;
+  margin-bottom:20px;
+  position:relative;
+  z-index:2;
+}
+
+.circle-title span{
+  display:block;
+  font-size:2rem;
+  margin-bottom:5px;
+}
+
+/* ================= CÁC HÌNH TRÒN NHỎ ================= */
+.grid-lessons{
+  width:100%;
+  max-width:330px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  justify-items:center;
+  align-items:center;
+  position:relative;
+  z-index:2;
+}
+
+.square-lesson{
+  width:100%;
+  aspect-ratio:1/1;
+  border-radius:50%;
+  padding:12px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.98),
+    rgba(224,241,230,.96)
+  );
+
+  border:2px solid rgba(38,115,74,.25);
+  box-shadow:0 5px 14px rgba(18,62,43,.13);
+
+  font-size:.92rem;
+  font-weight:800;
+  color:#17452f;
+
+  transition:all .3s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.square-lesson a{
+  text-decoration:none;
+  color:inherit;
+  display:flex;
+  width:100%;
+  height:100%;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+  position:relative;
+  z-index:2;
+}
+
+.square-lesson a .lesson-icon{
+  display:block;
+  font-size:1.7rem;
+  margin-bottom:6px;
+}
+
+.square-lesson:hover{
+  transform:translateY(-5px) scale(1.05);
+  background:linear-gradient(145deg,#fff,#dcefe2);
+  border-color:#6ba982;
+  box-shadow:0 10px 22px rgba(18,62,43,.22);
+  color:#0c6037;
+}
+
+/* ================= CARD TRUYỀN THỐNG ================= */
+.circle-card.tradition{
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.97),
+    rgba(235,241,218,.94)
+  );
+  box-shadow:
+    0 12px 30px rgba(12,48,34,.2),
+    inset 0 0 0 3px rgba(137,158,77,.6);
+}
+
+.tradition .circle-title{
+  color:#536e2f;
+}
+
+.tradition .square-lesson{
+  background:linear-gradient(145deg,#fff,#e8f1d9);
+  border-color:rgba(112,145,65,.35);
+  color:#526b2d;
+}
+
+.tradition .square-lesson:hover{
+  background:linear-gradient(145deg,#fff,#dce9c5);
+}
+
+/* ================= CARD HỌC TẬP ================= */
+.circle-card.political{
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.97),
+    rgba(220,239,233,.95)
+  );
+  box-shadow:
+    0 12px 30px rgba(12,48,34,.2),
+    inset 0 0 0 3px rgba(67,140,121,.55);
+}
+
+.political .circle-title{
+  color:#246c59;
+}
+
+.political .square-lesson{
+  background:linear-gradient(145deg,#fff,#d8eee5);
+  border-color:rgba(35,115,91,.3);
+  color:#246c59;
+}
+
+.political .square-lesson:hover{
+  background:linear-gradient(145deg,#fff,#cce9dc);
+}
+
+/* ================= CARD LÃNH ĐẠO VÀ HỌC TẬP ================= */
+.circle-card.learning{
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.97),
+    rgba(225,233,248,.95)
+  );
+  box-shadow:
+    0 12px 30px rgba(12,48,34,.2),
+    inset 0 0 0 3px rgba(91,125,177,.55);
+}
+
+.learning .circle-title{
+  color:#315987;
+}
+
+.learning .square-lesson{
+  background:linear-gradient(145deg,#fff,#dce7fa);
+  border-color:rgba(65,100,160,.3);
+  color:#315987;
+}
+
+.learning .square-lesson:hover{
+  background:linear-gradient(145deg,#fff,#cfddf5);
+}
+
+/* ================= CARD BÀI KIỂM TRA ================= */
+.circle-card.testing{
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.97),
+    rgba(250,238,214,.95)
+  );
+  box-shadow:
+    0 12px 30px rgba(12,48,34,.2),
+    inset 0 0 0 3px rgba(190,145,55,.6);
+}
+
+.testing .circle-title{
+  color:#87601f;
+}
+
+.testing .square-lesson{
+  background:linear-gradient(145deg,#fff,#f8e9c8);
+  border-color:rgba(190,145,55,.35);
+  color:#76551c;
+}
+
+.testing .square-lesson:hover{
+  background:linear-gradient(145deg,#fff,#f3dfb1);
+}
+
+/* ================= HIỆU ỨNG XUẤT HIỆN ================= */
+.circle-card:nth-child(1){
+  animation-delay:.4s;
+}
+
+.circle-card:nth-child(2){
+  animation-delay:.7s;
+}
+
+.circle-card:nth-child(3){
+  animation-delay:1s;
+}
+
+.circle-card:nth-child(4){
+  animation-delay:1.3s;
+}
+
+@keyframes cardFadeIn{
+  from{
+    opacity:0;
+    transform:translateY(30px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+@keyframes circleFadeIn{
+  from{
+    opacity:0;
+    transform:scale(.88);
+  }
+  to{
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+/* ================= NÚT ĐIỀU KHIỂN NHẠC ================= */
+.music-control{
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  z-index:2000;
+  background:linear-gradient(135deg,#123e2b,#246b48);
+  padding:13px 21px;
+  border-radius:35px;
+  box-shadow:0 6px 18px rgba(0,0,0,.3);
+  cursor:pointer;
+  border:1px solid rgba(255,255,255,.25);
+  font-size:16px;
+  font-weight:800;
+  color:#fff;
+  transition:all .3s ease;
+}
+
+.music-control:hover{
+  transform:translateY(-4px);
+  background:linear-gradient(135deg,#246b48,#123e2b);
+  box-shadow:0 10px 25px rgba(0,0,0,.35);
+}
+
+/* ================= RESPONSIVE TABLET ================= */
+@media(max-width:850px){
+
+  .circle-container{
+    gap:20px;
+  }
+
+  .circle-card{
+    padding:28px;
+  }
+
+  .circle-title{
+    font-size:1.15rem;
+    margin-bottom:15px;
+  }
+
+  .circle-title span{
+    font-size:1.7rem;
+  }
+
+  .grid-lessons{
+    gap:10px;
+  }
+
+  .square-lesson{
+    padding:8px;
+    font-size:.8rem;
+  }
+
+  .square-lesson a .lesson-icon{
+    font-size:1.4rem;
+  }
+}
+
+/* ================= RESPONSIVE ĐIỆN THOẠI ================= */
+@media(max-width:600px){
+
+  body{
+    padding:12px;
+  }
+
+  header{
+    padding:16px 12px;
+    border-radius:0 0 18px 18px;
+  }
+
+  header h1{
+    font-size:1.25rem;
+    letter-spacing:.5px;
+  }
+
+  section{
+    margin-top:135px;
+  }
+
+  .welcome-card{
+    padding:22px 18px;
+    margin:20px 0 30px;
+    border-radius:18px;
+  }
+
+  .welcome-card h2{
+    font-size:1.2rem;
+  }
+
+  .circle-container{
+    grid-template-columns:1fr;
+    gap:25px;
+  }
+
+  .circle-card{
+    width:min(100%,430px);
+    padding:30px;
+    border-width:5px;
+  }
+
+  .circle-card::before{
+    inset:9px;
+  }
+
+  .circle-title{
+    font-size:1.2rem;
+    margin-bottom:16px;
+  }
+
+  .circle-title span{
+    font-size:1.8rem;
+  }
+
+  .grid-lessons{
+    max-width:300px;
+    gap:12px;
+  }
+
+  .square-lesson{
+    padding:9px;
+    font-size:.82rem;
+  }
+
+  .square-lesson a .lesson-icon{
+    font-size:1.5rem;
+    margin-bottom:4px;
+  }
+
+  .music-control{
+    bottom:15px;
+    right:15px;
+    padding:11px 17px;
+    font-size:14px;
+  }
+}
+
+/* ================= ĐIỆN THOẠI NHỎ ================= */
+@media(max-width:360px){
+
+  .circle-card{
+    padding:25px;
+  }
+
+  .circle-title{
+    font-size:1.05rem;
+  }
+
+  .grid-lessons{
+    gap:8px;
+  }
+
+  .square-lesson{
+    font-size:.73rem;
+    padding:6px;
+  }
+
+  .square-lesson a .lesson-icon{
+    font-size:1.3rem;
+  }
+}
+
+/* ================= GIẢM CHUYỂN ĐỘNG ================= */
+@media(prefers-reduced-motion:reduce){
+
+  .welcome-card,
+  .circle-card{
+    animation:none;
+    opacity:1;
+    transform:none;
+  }
+
+  .square-lesson,
+  .music-control,
+  #installAppBtn,
+  #androidInstallBtn{
+    transition:none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= NHẠC NỀN ================= -->
+<audio id="backgroundMusic" loop>
+  <source src="nhacnen.mp3" type="audio/mpeg">
+</audio>
+
+<!-- NÚT BẬT TẮT NHẠC -->
+<button class="music-control" id="musicButton" onclick="toggleMusic()">
+  ▶️ Bật nhạc
+</button>
+
+<div id="background"></div>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <h1>THƯ VIỆN HỌC TẬP ĐIỆN TỬ</h1>
+
+  <button id="installAppBtn" hidden>
+    📲 Cài đặt ứng dụng
+  </button>
+
+  <button id="androidInstallBtn" hidden>
+    📲 CÀI ĐẶT TRÊN ANDROID
+  </button>
+</header>
+
+<!-- ================= NỘI DUNG ================= -->
+<section>
+
+  <!-- CARD 1: GIỚI THIỆU - HÌNH CHỮ NHẬT -->
+  <div class="welcome-card">
+    <h2>👋 Chào mừng</h2>
+
+    <p>
+      Đây là trang học tập của đơn vị, mời các đồng chí tham gia học tập đầy đủ các nội dung được cung cấp.
+      Chúc các đồng chí học tập hiệu quả và nâng cao kiến thức!
+    </p>
+  </div>
+
+  <!-- 4 HÌNH TRÒN LỚN -->
+  <div class="circle-container">
+
+    <!-- CARD 2: TRUYỀN THỐNG ĐƠN VỊ -->
+    <div class="circle-card tradition">
+
+      <h2 class="circle-title">
+        <span>🏅</span>
+        TRUYỀN THỐNG ĐƠN VỊ
+      </h2>
+
+      <div class="grid-lessons">
+
+        <div class="square-lesson">
+          <a href="truyen-thong-quandoi.html">
+            <span class="lesson-icon">🎖️</span>
+            Truyền thống Quân chủng Phòng Không-Không quân        </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="truyen-thong-367.html">
+            <span class="lesson-icon">🏅</span>
+           Truyền thống Sư đoàn Phòng không - Không quân 367         </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="truyen-thong-trungdoan294.html">
+            <span class="lesson-icon">⭐</span>
+            Truyền thống Trung đoàn Ra đa 294      </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="Anhdonvi.html">
+            <span class="lesson-icon">🖼️</span>
+            Ảnh đơn vị
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+   <!-- CARD 3: GIÁO DỤC CHÍNH TRỊ -->
+<div class="circle-card political">
+
+  <h2 class="circle-title">
+    <span>📚</span>
+    GIÁO DỤC CHÍNH TRỊ
+  </h2>
+
+  <div class="grid-lessons">
+
+    <div class="square-lesson">
+      <a href="gdct-co-ban.html">
+        <span class="lesson-icon">📘</span>
+        Giáo dục chính trị cơ bản
+      </a>
+    </div>
+
+    <div class="square-lesson">
+      <a href="pho-bien-gdpl.html">
+        <span class="lesson-icon">📖</span>
+        Phổ biến pháp luật
+      </a>
+    </div>
+
+    <div class="square-lesson">
+      <a href="nam-quan-ly-tu-tuong.html">
+        <span class="lesson-icon">🧠</span>
+        Nắm tư tưởng
+      </a>
+    </div>
+
+    <div class="square-lesson">
+      <a href="truyen-thanh-noi-bo.html">
+        <span class="lesson-icon">📻</span>
+        Truyền thanh nội bộ
+      </a>
+    </div>
+
+  </div>
+</div>  <!-- CARD 4: LÃNH ĐẠO  -->
+    <div class="circle-card learning">
+
+      <h2 class="circle-title">
+        <span>🗂️</span>
+       THƯ VIỆN      </h2>
+
+      <div class="grid-lessons">
+
+        <div class="square-lesson">
+          <a href="sachbao.html">
+            <span class="lesson-icon">📰</span>
+           Sách, báo online
+          </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="https://vr360.yoolife.vn/bao-tang-lich-su-quan-su-viet-nam-zmuseumc118u26724"
+             target="_blank" rel="noopener">
+            <span class="lesson-icon">🏛️</span>
+            Tham quan bảo tàng
+          </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="binh-dan-hoc-vu.html">
+            <span class="lesson-icon">📝</span>
+            Bình dân học vụ số
+          </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="van-ban-huong-dan.html">
+            <span class="lesson-icon">📄</span>
+            Văn bản hướng dẫn
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CARD 5: BỔ TRỢ -->
+    <div class="circle-card testing">
+
+      <h2 class="circle-title">
+        <span>📝</span>
+        BỔ TRỢ    </h2>
+
+      <div class="grid-lessons">
+
+        <div class="square-lesson">
+          <a href="bai-kiem-tra.html">
+            <span class="lesson-icon">📋</span>
+            Bài kiểm tra           </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="ket-qua-kiem-tra.html">
+            <span class="lesson-icon">📊</span>
+            Kết quả kiểm tra
+          </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="loi-bac-ho-day.html">
+            <span class="lesson-icon">⭐</span>
+            Lời Bác Hồ dạy ngày này năm xưa
+          </a>
+        </div>
+
+        <div class="square-lesson">
+          <a href="hoidap.html">
+            <span class="lesson-icon">🤖</span>
+            Trợ lý ảo         </a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+
+/* ================= ĐIỀU KHIỂN NHẠC ================= */
+const music = document.getElementById("backgroundMusic");
+const musicButton = document.getElementById("musicButton");
+
+music.volume = 0.4;
+
+music.addEventListener("error", function(){
+  musicButton.innerHTML = "❌ Không tìm thấy nhạc";
+});
+
+window.addEventListener("load", function(){
+  music.play().then(() => {
+    musicButton.innerHTML = "🔊 Tắt nhạc";
+  }).catch(() => {
+    musicButton.innerHTML = "▶️ Bật nhạc";
+  });
+});
+
+function toggleMusic(){
+
+  if(music.paused){
+
+    music.play().then(() => {
+      musicButton.innerHTML = "🔊 Tắt nhạc";
+    }).catch((error) => {
+      alert("Không phát được nhạc. Hãy kiểm tra file MP3!");
+      console.log(error);
+    });
+
+  }else{
+
+    music.pause();
+    musicButton.innerHTML = "▶️ Bật nhạc";
+
+  }
+}
+
+/* ================= ĐĂNG KÝ PWA ================= */
+if("serviceWorker" in navigator){
+
+  window.addEventListener("load", () => {
+
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error(
+        "Không đăng ký được ứng dụng:",error
+      ));
+
+  });
+
+}
+
+/* ================= NÚT CÀI ĐẶT ỨNG DỤNG ================= */
+let deferredPrompt;
+
+const installBtn = document.getElementById("installAppBtn");
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const isAndroid = /Android/i.test(navigator.userAgent);
+const androidBtn = document.getElementById("androidInstallBtn");
+
+const isStandalone =
+  window.matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true;
+
+/* Hiện nút cài đặt Android */
+if(isAndroid && !isStandalone){
+  androidBtn.hidden = false;
+}
+
+/* Nhận sự kiện cài đặt */
+window.addEventListener("beforeinstallprompt", event => {
+
+  event.preventDefault();
+  deferredPrompt = event;
+
+  if(isAndroid){
+    androidBtn.hidden = false;
+  }else{
+    installBtn.hidden = false;
+  }
+
+});
+
+/* Nút cài đặt thông thường */
+installBtn.addEventListener("click", async () => {
+
+  if(deferredPrompt){
+
+    deferredPrompt.prompt();
+
+    await deferredPrompt.userChoice;
+
+    deferredPrompt = null;
+    installBtn.hidden = true;
+
+  }else if(isIOS){
+
+    alert(
+      "Trên iPhone/iPad: mở bằng Safari, nhấn nút Chia sẻ → Thêm vào màn hình chính."
+    );
+
+  }else{
+
+    alert(
+      "Mở menu trình duyệt (⋮) và chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính."
+    );
+
+  }
+
+});
+
+/* Nút cài đặt Android */
+androidBtn.addEventListener("click", async () => {
+
+  if(deferredPrompt){
+
+    deferredPrompt.prompt();
+
+    const choice = await deferredPrompt.userChoice;
+
+    if(choice.outcome === "accepted"){
+      androidBtn.hidden = true;
+    }
+
+    deferredPrompt = null;
+
+  }else{
+
+    alert(
+      "Hãy mở Chrome, nhấn dấu ba chấm ⋮ và chọn Cài đặt ứng dụng hoặc Thêm vào màn hình chính."
+    );
+
+  }
+
+});
+
+/* Khi ứng dụng đã được cài đặt */
+window.addEventListener("appinstalled", () => {
+
+  installBtn.hidden = true;
+  androidBtn.hidden = true;
+  deferredPrompt = null;
+
+});
+
+/* Hỗ trợ cài đặt iPhone/iPad */
+if(isIOS && !isStandalone){
+  installBtn.hidden = false;
+}
+
+</script>
+
+</body>
+</html>
